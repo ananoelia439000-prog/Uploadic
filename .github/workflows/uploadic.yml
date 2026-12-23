@@ -1,0 +1,17 @@
+name: Uploadic
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o "Uploadic*.zip"
+      - run: sed -i 's/catch (_:/catch (e:/' Uploadic/app/src/main/java/com/uploadic/app/ShellService.kt
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.7" }
+      - run: gradle assembleDebug --no-daemon
+        working-directory: Uploadic
+      - uses: actions/upload-artifact@v4
+        with: { name: Uploadic, path: Uploadic/app/build/outputs/apk/debug/*.apk }
